@@ -58,7 +58,7 @@ npm install
 cp .env.example .env
 ```
 
-`.env.example` contains every required key with placeholder values. Replace the placeholders with your database credentials, API key, and JWT secret. See [Configuration](#configuration) for details.
+`.env.example` contains the required keys. Replace the placeholders with your database credentials, API key, and JWT secrets. `JWT_SECRET` and `JWT_REFRESH` must be at least 32 characters and should be different values. See [Configuration](#configuration) for details.
 
 3. Initialize the database (see [Database Initialization](#database-initialization)).
 
@@ -85,7 +85,8 @@ Environment variables (also listed in `.env.example`):
 | `DB_PORT` | PostgreSQL | PostgreSQL | PostgreSQL port |
 | `DB_SERVER` | SQL Server | SQL Server / Azure SQL | SQL Server host |
 | `API_KEY` | Yes | All requests except Swagger UI | API key sent in the `api-key` header |
-| `JWT_SECRET` | Yes | Auth | Non-empty secret used to sign access and refresh tokens |
+| `JWT_SECRET` | Yes | Auth | Secret used to sign access tokens (minimum 32 characters) |
+| `JWT_REFRESH` | Yes | Auth | Secret used to sign refresh tokens (minimum 32 characters; use a different value from `JWT_SECRET`) |
 | `PORT` | Yes | Server | Server port; the Docker image sets it to `8080` |
 | `NODE_ENV` | No | Error handling | `development` (default) or `production` |
 
@@ -106,7 +107,7 @@ The scripts are non-destructive and idempotent: they do not drop or recreate the
 3. `003_stored_procedures.sql`
 4. `004_users.sql`
 
-Both schemas cover the same movies, genres, movie-genre links, movies-with-genres view, genre update procedure, and users table. Both also seed the same genres: `Drama`, `Action`, `Crime`, `Adventure`, `Sci-Fi`, and `Romance`.
+Both schemas cover the same movies, genres, movie-genre links, movies-with-genres view, genre update procedure, and users table. Both seed the same ten genres: `Drama`, `Action`, `Crime`, `Adventure`, `Sci-Fi`, `Romance`, `Comedy`, `Fantasy`, `Horror`, and `Thriller`. The `users` table starts empty; create the first user outside the API before calling JWT-protected endpoints.
 
 ## Running
 | Command | Description |
@@ -114,6 +115,8 @@ Both schemas cover the same movies, genres, movie-genre links, movies-with-genre
 | `npm run dev:pg` | Start with nodemon (PostgreSQL) |
 | `npm run dev:mssql` | SQL Server entry point |
 | `npm start` | Start in production mode (PostgreSQL) |
+| `npm run lint` | Lint the project |
+| `npm run lint:fix` | Lint and apply fixable changes |
 | `npm test` | Run Vitest in watch mode |
 | `npx vitest run --coverage` | Run the test suite once and print coverage |
 
@@ -130,7 +133,7 @@ Run (env file required):
 docker run -d -p 8080:8080 --env-file .env --name movies-api movies-api
 ```
 
-The image runs the PostgreSQL entry point and sets `PORT=8080`. Your env file must include `API_KEY`, `DB_DRIVER`, `JWT_SECRET`, and the PostgreSQL connection variables.
+The image runs the PostgreSQL entry point and sets `PORT=8080`. Your env file must include `API_KEY`, `DB_DRIVER`, `JWT_SECRET`, `JWT_REFRESH`, and the PostgreSQL connection variables.
 
 ## API Reference
 **Base URL:** `http://localhost:<PORT>/api/v1`
@@ -178,7 +181,7 @@ The login response also sets a `refreshToken` cookie:
 - path `/api/v1/auth`
 - `maxAge` of 1 day
 
-Access tokens expire after 10 minutes. Refresh tokens themselves expire after 1 day.
+Access tokens expire after 30 minutes. Refresh tokens themselves expire after 1 day.
 
 ### Movies
 | Method | Path | Auth | Role | Description |
@@ -205,7 +208,7 @@ Access tokens expire after 10 minutes. Refresh tokens themselves expire after 1 
 
 Genres accepted by Zod: `Action`, `Adventure`, `Comedy`, `Crime`, `Drama`, `Fantasy`, `Horror`, `Romance`, `Sci-Fi`, `Thriller`.
 
-Genres currently seeded in the database: `Action`, `Adventure`, `Crime`, `Drama`, `Romance`, `Sci-Fi`. Accepted genres without a matching `GENRE` row are not linked to the movie — see [Known Limitations](#known-limitations).
+Genres currently seeded in the database: `Action`, `Adventure`, `Comedy`, `Crime`, `Drama`, `Fantasy`, `Horror`, `Romance`, `Sci-Fi`, and `Thriller`.
 
 ### Users
 | Method | Path | Auth | Role | Description |
@@ -279,7 +282,7 @@ curl -X GET "http://localhost:3000/api/v1/user/username/your_username" \
 ## Authentication
 Every request must include an `api-key` header matching the `API_KEY` env variable. Swagger UI (`/api/v1/api-docs`) is the only exception.
 
-Protected routes (`/movie`, `/user`) additionally require a Bearer JWT obtained from `/auth/login`. Access tokens carry the user's `id`, `username`, and `role`.
+Protected routes (`/movie`, `/user`) additionally require a Bearer JWT obtained from `/auth/login`. Access tokens carry the user's `id`, `username`, `role`, and a `type` of `access`; refresh tokens carry `id` and a `type` of `refresh`. Access tokens are signed with `JWT_SECRET`, refresh tokens with `JWT_REFRESH`.
 
 | Role | Permissions |
 |------|-------------|
@@ -304,21 +307,22 @@ Run `npx vitest run --coverage` for current results. Tests live in:
 - `tests/unit/db/mssql/users.repository.test.js` — SQL Server users repository
 - `tests/unit/db/mssql/mssqlErrorMapper.test.js` — SQL Server error mapper
 
-**CI** (`.github/workflows/ci.yml`): runs on pushes to main and on all pull requests. It installs with `npm ci`, runs the tests with coverage, and uploads the coverage report.
+**CI** (`.github/workflows/ci.yml`): runs on pushes to `develop`, `release/**`, and `hotfix/**`, and on pull requests targeting `main`, `develop`, `release/**`, or `hotfix/**`. It installs with `npm ci`, lints, runs the tests with coverage, builds the Docker image, and uploads the coverage report. The release workflow also calls CI for pushes to `main`.
 
-**Releases** (`.github/workflows/release.yml`): semantic-release runs on pushes to `main`, updates `CHANGELOG.md`, bumps the package version, and publishes the GitHub release.
+**Releases** (`.github/workflows/release.yml`): semantic-release runs on pushes to `main`, updates `CHANGELOG.md`, bumps the package version, and publishes the GitHub release. It does not publish to npm. `.releaserc.json` uses unscoped Conventional Commit headers: `fix:` produces a patch, `feat:` a minor, and `feat!:` a major release.
 
 ## Security Notes
 - Never commit `.env` with secrets. Use GitHub Actions secrets or Azure Key Vault in CI/CD.
-- Rotate `API_KEY` and `JWT_SECRET` in production.
-- `JWT_SECRET` is validated as a non-empty string at startup.
+- Rotate `API_KEY`, `JWT_SECRET`, and `JWT_REFRESH` in production.
+- Both JWT secrets are validated at startup as strings of at least 32 characters and should be configured with different values.
 - The refresh cookie is marked `secure`, so it requires HTTPS.
 - For production, prefer a versioned migration tool (Flyway, Knex, etc.). The SQL scripts here are an idempotent baseline, not a migration history or rollback mechanism.
 
 ## Known Limitations
 This is a portfolio project, not a production-ready deployment. Current gaps:
+- **Fresh database:** the `users` table has no seeded account or built-in bootstrap route; create the first user outside the API before using JWT-protected endpoints.
 - **Refresh cookie:** the cookie is always `secure`, so it is only sent over HTTPS, including in development.
-- **Test coverage:** unit tests cover the PostgreSQL movie repository and the SQL Server error mapper; controllers and the auth service are not covered yet.
+- **Test coverage:** unit tests cover the PostgreSQL movie repository, the SQL Server movie and users repositories, and the SQL Server error mapper; controllers and auth services are not covered yet.
 
 ## Contributing
 Open an issue or pull request on [GitHub](https://github.com/joancubillo95/movies-api). For larger changes, describe the approach in an issue first.
