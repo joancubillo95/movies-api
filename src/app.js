@@ -20,7 +20,7 @@ import { limiter } from "./middlewares/trafficLimiter.js"
 import swaggerUi from "swagger-ui-express"
 import { validateApiKey } from "./middlewares/validateApiKey.js"
 
-export const CreateApp = ({ moviesRepository, usersRepository, database }) => {
+export const CreateApp = ({ moviesRepository, usersRepository }) => {
     const apiVers = "/api/v1"
     const app = express()
     const url = `http://localhost:${PORT}`
@@ -35,23 +35,6 @@ export const CreateApp = ({ moviesRepository, usersRepository, database }) => {
         .use(apiVers + "/auth", createLoginRouter({ usersRepository }))
         .use(apiVers + "/user", authenticateJWT, createUsersRouter({ usersRepository }))
         .use(apiVers + "/movie", authenticateJWT, createMovieRouter({ moviesRepository }))
-
         .use(errorHandler)
-
-    const server = app.listen(PORT, () => {
-        console.log(`server listening on port ${url}`)
-    })
-
-    const shutdown = async () => {
-        console.log("Shutting down...")
-
-        server.close(async () => {
-            console.log("Closing database...")
-            await database.close()
-            process.exit(0)
-        })
-    }
-
-    process.on('SIGINT', shutdown)
-    process.on('SIGTERM', shutdown)
+    return app
 }
