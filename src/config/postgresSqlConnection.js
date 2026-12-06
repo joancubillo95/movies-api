@@ -18,6 +18,9 @@ export class PgDatabase {
     getPool = async () => {
         if (!this.pool) {
             this.pool = new pg.Pool(config)
+            this.pool.on("error", (error) => {
+                console.error("Idle PostgreSQL client error:", error.message)
+            })
         }
         return this.pool
     }
