@@ -10,7 +10,7 @@ const envSchema = z.object({
     DB_DRIVER: z.enum(["mssql", "postgres"]),
     JWT_SECRET: z.string().min(32),
     JWT_REFRESH: z.string().min(32)
-}).refine((JWT_SECRET, JWT_REFRESH) => JWT_SECRET !== JWT_REFRESH,
+}).refine((env) => env.JWT_SECRET !== env.JWT_REFRESH,
     {
         message: "JWT_SECRET and JWT_REFRESH must be different values",
         path: ["JWT_REFRESH"]
