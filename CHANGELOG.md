@@ -1,3 +1,10 @@
+## [1.2.6](https://github.com/joancubillo95/movies-api/compare/v1.2.5...v1.2.6) (2026-12-06)
+
+
+### Bug Fixes
+
+* require different JWT secrets ([23b4afd](https://github.com/joancubillo95/movies-api/commit/23b4afd3ef9f71d4136bc7b2e94bcf138fe7a09b)), closes [#51](https://github.com/joancubillo95/movies-api/issues/51) [#53](https://github.com/joancubillo95/movies-api/issues/53) [#55](https://github.com/joancubillo95/movies-api/issues/55) [#52](https://github.com/joancubillo95/movies-api/issues/52)
+
 ## [1.2.5](https://github.com/joancubillo95/movies-api/compare/v1.2.4...v1.2.5) (2026-12-06)
 
 
