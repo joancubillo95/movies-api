@@ -1,3 +1,10 @@
+## [1.2.5](https://github.com/joancubillo95/movies-api/compare/v1.2.4...v1.2.5) (2026-12-06)
+
+
+### Bug Fixes
+
+* handle idle PostgreSQL client errors ([20cb1b8](https://github.com/joancubillo95/movies-api/commit/20cb1b8b37ff8c8ee4e644d90df3c02b3fb2fdd9)), closes [#51](https://github.com/joancubillo95/movies-api/issues/51)
+
 ## [1.2.4](https://github.com/joancubillo95/movies-api/compare/v1.2.3...v1.2.4) (2026-11-26)
 
 
