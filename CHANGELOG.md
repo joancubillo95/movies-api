@@ -1,3 +1,39 @@
+## [1.2.4](https://github.com/joancubillo95/movies-api/compare/v1.2.3...v1.2.4) (2026-11-26)
+
+
+### Bug Fixes
+
+* fix major cves ([63cf080](https://github.com/joancubillo95/movies-api/commit/63cf080b5352a24d8cfec4d5e77f04f7240a1166))
+* separate access and refresh token identities ([5fab19f](https://github.com/joancubillo95/movies-api/commit/5fab19f2359a655868c0f0fa8c46a813020504e2))
+* separate access and refresh token identities ([0818959](https://github.com/joancubillo95/movies-api/commit/0818959b8654d86da944bbc819075ac740e3dbb7))
+
+## [1.2.3](https://github.com/joancubillo95/movies-api/compare/v1.2.2...v1.2.3) (2026-11-26)
+
+
+### Bug Fixes
+
+* fix major cves ([c32ef52](https://github.com/joancubillo95/movies-api/commit/c32ef52d87a78a297e8d134ee5e2d7eba1343162))
+* major cves ([561ef81](https://github.com/joancubillo95/movies-api/commit/561ef81c5b21ee01853fd7c93e79e086c66028f1))
+* make database initialization non-destructive ([2d5048c](https://github.com/joancubillo95/movies-api/commit/2d5048cdfd856f754caf35b6a87b3681a547fed3))
+
+## [1.2.2](https://github.com/joancubillo95/movies-api/compare/v1.2.1...v1.2.2) (2026-11-26)
+
+
+### Bug Fixes
+
+* db initialization ([964afe1](https://github.com/joancubillo95/movies-api/commit/964afe19ed92736f2ae1b93a5d0f05d7c703a1f5))
+* make database initialization non-destructive ([8f95c4c](https://github.com/joancubillo95/movies-api/commit/8f95c4cf07054e460df2a14171fee15051401a63))
+* remove dummy hash ([f795158](https://github.com/joancubillo95/movies-api/commit/f795158e838c1eddd384cfc7d625ab163c384031))
+
+## [1.2.1](https://github.com/joancubillo95/movies-api/compare/v1.2.0...v1.2.1) (2026-11-26)
+
+
+### Bug Fixes
+
+* refresh token ([#26](https://github.com/joancubillo95/movies-api/issues/26)) ([e6f35d3](https://github.com/joancubillo95/movies-api/commit/e6f35d3e2a760c6af7924da9b0d46b8049a75bfb))
+* remove dummy hash ([4f2ec71](https://github.com/joancubillo95/movies-api/commit/4f2ec717b5bbf7306c12f49bef155fa7900d8df5))
+* remove dummy hash ([8e8f3c6](https://github.com/joancubillo95/movies-api/commit/8e8f3c63af2e42bfa3c3e81c30e4bd92670c2a60))
+
 # [1.2.0](https://github.com/joancubillo95/movies-api/compare/v1.1.0...v1.2.0) (2026-11-26)
 
 
