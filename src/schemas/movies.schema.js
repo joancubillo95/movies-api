@@ -27,6 +27,11 @@ export const validateMovie = (movie) => {
     return movieSchema.safeParse(movie)
 }
 
+const partialMovieSchema = movieSchema.partial().refine(
+    (movie) => Object.keys(movie).length > 0,
+    { message: "At least one field is required" }
+)
+
 export const validatePartialMovie = (movie) => {
-    return movieSchema.partial().safeParse(movie)
+    return partialMovieSchema.safeParse(movie)
 }

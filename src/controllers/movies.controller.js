@@ -42,7 +42,13 @@ export class MoviesController {
             return res.status(400).json({ error: JSON.parse(result.error.message) })
         }
 
+        const movie = await this.moviesRepository.getById(id)
+        if (!movie) {
+            return res.status(404).json({ message: "Movie not found" })
+        }
+
         await this.moviesRepository.update({ id, input: result.data })
+
         return res.json({ message: "Movie updated" })
     }
 
@@ -54,7 +60,12 @@ export class MoviesController {
             return res.status(400).json({ error: JSON.parse(result.error.message) })
         }
 
+        const movie = await this.moviesRepository.getById(id)
+        if (!movie) {
+            return res.status(404).json({ message: "Movie not found" })
+        }
         await this.moviesRepository.update({ id, input: result.data })
+
         return res.json({ message: "Movie updated" })
     }
 

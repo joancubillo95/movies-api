@@ -107,27 +107,27 @@ export class MoviesRepository extends BaseRepository {
             await transaction.query("BEGIN")
             const values = [id]
             let updateColumns = []
-            if (title) {
+            if (title !== undefined) {
                 values.push(title)
                 updateColumns.push(`TITLE = $${values.length}`)
             }
-            if (year) {
+            if (year !== undefined) {
                 values.push(year)
                 updateColumns.push(`YEAR = $${values.length}`)
             }
-            if (director) {
+            if (director !== undefined) {
                 values.push(director)
                 updateColumns.push(`DIRECTOR = $${values.length}`)
             }
-            if (duration) {
+            if (duration !== undefined) {
                 values.push(duration)
                 updateColumns.push(`DURATION = $${values.length}`)
             }
-            if (rate) {
+            if (rate !== undefined) {
                 values.push(rate)
                 updateColumns.push(`RATE = $${values.length}`)
             }
-            if (poster) {
+            if (poster !== undefined) {
                 values.push(poster)
                 updateColumns.push(`POSTER = $${values.length}`)
             }

@@ -110,27 +110,27 @@ export class MoviesRepository extends BaseRepository {
         try {
             const updates = []
             const request = transaction.request().input("id", sql.UniqueIdentifier, id)
-            if (title) {
+            if (title !== undefined) {
                 request.input("title", sql.VarChar(255), title)
                 updates.push("TITLE = @title")
             }
-            if (year) {
+            if (year !== undefined) {
                 request.input("year", sql.Int, year)
                 updates.push("YEAR = @year")
             }
-            if (director) {
+            if (director !== undefined) {
                 request.input("director", sql.VarChar(255), director)
                 updates.push("DIRECTOR = @director")
             }
-            if (duration) {
+            if (duration !== undefined) {
                 request.input("duration", sql.Int, duration)
                 updates.push("DURATION = @duration")
             }
-            if (rate) {
+            if (rate !== undefined) {
                 request.input("rate", sql.Decimal(3, 1), rate)
                 updates.push("RATE = @rate")
             }
-            if (poster) {
+            if (poster !== undefined) {
                 request.input("poster", sql.VarChar(255), poster)
                 updates.push("POSTER = @poster")
             }
