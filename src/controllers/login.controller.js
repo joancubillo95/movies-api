@@ -1,4 +1,5 @@
 import { AppError } from "../utils/appError.js"
+import { validateLoginInput } from "../schemas/login.schema.js"
 
 export class LoginController {
     constructor({ loginService }) {
@@ -6,8 +7,11 @@ export class LoginController {
     }
 
     login = async (req, res) => {
-
-        const { username, password } = req.body
+        const result = validateLoginInput(req.body)
+        if (!result.success) {
+            return res.status(400).json({ message: "username and password are required" })
+        }
+        const { username, password } = result.data
         const { token, refreshToken, user } = await this.loginService.validateLogin(username, password)
         res.cookie("refreshToken", refreshToken, {
             httpOnly: true,
