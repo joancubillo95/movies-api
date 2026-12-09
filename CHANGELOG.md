@@ -1,3 +1,10 @@
+## [1.2.8](https://github.com/joancubillo95/movies-api/compare/v1.2.7...v1.2.8) (2026-12-09)
+
+
+### Bug Fixes
+
+* log errors in production ([1b3d9b7](https://github.com/joancubillo95/movies-api/commit/1b3d9b728f8e736cd052771a5a37a1557ce42a8b)), closes [#51](https://github.com/joancubillo95/movies-api/issues/51) [#53](https://github.com/joancubillo95/movies-api/issues/53) [#55](https://github.com/joancubillo95/movies-api/issues/55) [#52](https://github.com/joancubillo95/movies-api/issues/52)
+
 ## [1.2.7](https://github.com/joancubillo95/movies-api/compare/v1.2.6...v1.2.7) (2026-12-09)
 
 
