@@ -19,6 +19,10 @@ const logError = (err, req) => {
 export function errorHandler(err, req, res, next) {
   logError(err, req)
 
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "Invalid JSON body" })
+  }
+
   if (ENV === "development") {
     return res.status(err.statusCode ?? 500).json({
       message: err.message + ". Check logs for additional information.",

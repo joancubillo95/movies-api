@@ -1,12 +1,14 @@
-import z from 'zod'
+import z, { date } from 'zod'
+
+const actualYear = new Date().getFullYear();
 
 const movieSchema = z.object({
     title: z.string({
         invalid_type_error: 'Movie title must be a string',
         required_error: 'Movie title is required.'
-    }),
-    year: z.number().int().min(1900).max(2024),
-    director: z.string(),
+    }).max(255),
+    year: z.number().int().min(1900).max(actualYear),
+    director: z.string().max(255),
     duration: z.number().int().positive(),
     rate: z.number().min(0).max(10),
     poster: z.string().url({
