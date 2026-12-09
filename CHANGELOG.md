@@ -1,3 +1,17 @@
+## [1.2.10](https://github.com/joancubillo95/movies-api/compare/v1.2.9...v1.2.10) (2026-12-09)
+
+
+### Bug Fixes
+
+* handle idle PostgreSQL client errors ([#55](https://github.com/joancubillo95/movies-api/issues/55)) ([4608b7a](https://github.com/joancubillo95/movies-api/commit/4608b7aa28da3921c3424dab670edac454d2b3a1))
+* handle rate 0, empty bodies and unknown ids in movie updates ([#70](https://github.com/joancubillo95/movies-api/issues/70)) ([91ff736](https://github.com/joancubillo95/movies-api/commit/91ff7368da00d1eb57436ccba20885de25ab723f))
+* history ([356318e](https://github.com/joancubillo95/movies-api/commit/356318e2e56deef5a9a2e88ddf271c17c1c7eddf))
+* log errors in production ([#63](https://github.com/joancubillo95/movies-api/issues/63)) ([b9fa890](https://github.com/joancubillo95/movies-api/commit/b9fa89098dfd85edaed152788e8ec000ae36fb93))
+* require different JWT secrets ([#59](https://github.com/joancubillo95/movies-api/issues/59)) ([fe86ec3](https://github.com/joancubillo95/movies-api/commit/fe86ec3ee351364c7732128c9d035526eb444b53))
+* require different JWT secrets ([#61](https://github.com/joancubillo95/movies-api/issues/61)) ([3d25db4](https://github.com/joancubillo95/movies-api/commit/3d25db4d6b7757be6d029258d4ad80e2d78bb541)), closes [#52](https://github.com/joancubillo95/movies-api/issues/52) [#51](https://github.com/joancubillo95/movies-api/issues/51) [#58](https://github.com/joancubillo95/movies-api/issues/58)
+* return 400 for invalid client input ([#65](https://github.com/joancubillo95/movies-api/issues/65)) ([856a3d3](https://github.com/joancubillo95/movies-api/commit/856a3d3801ff36a51b118b820ad2f08b013992b5))
+* separate access and refresh token identities ([488acc8](https://github.com/joancubillo95/movies-api/commit/488acc8c0eade01330086470df424a9d7d4461d2))
+
 ## [1.2.9](https://github.com/joancubillo95/movies-api/compare/v1.2.8...v1.2.9) (2026-12-09)
 
 
