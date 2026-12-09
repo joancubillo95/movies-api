@@ -1,3 +1,31 @@
+## [1.2.9](https://github.com/joancubillo95/movies-api/compare/v1.2.8...v1.2.9) (2026-12-09)
+
+
+### Bug Fixes
+
+* return 400 for invalid client input ([c87eaac](https://github.com/joancubillo95/movies-api/commit/c87eaacf2dc6547639cf764a2f97620f9237255d)), closes [#51](https://github.com/joancubillo95/movies-api/issues/51) [#53](https://github.com/joancubillo95/movies-api/issues/53) [#55](https://github.com/joancubillo95/movies-api/issues/55) [#52](https://github.com/joancubillo95/movies-api/issues/52)
+
+## [1.2.8](https://github.com/joancubillo95/movies-api/compare/v1.2.7...v1.2.8) (2026-12-09)
+
+
+### Bug Fixes
+
+* log errors in production ([1b3d9b7](https://github.com/joancubillo95/movies-api/commit/1b3d9b728f8e736cd052771a5a37a1557ce42a8b)), closes [#51](https://github.com/joancubillo95/movies-api/issues/51) [#53](https://github.com/joancubillo95/movies-api/issues/53) [#55](https://github.com/joancubillo95/movies-api/issues/55) [#52](https://github.com/joancubillo95/movies-api/issues/52)
+
+## [1.2.7](https://github.com/joancubillo95/movies-api/compare/v1.2.6...v1.2.7) (2026-12-09)
+
+
+### Bug Fixes
+
+* require different JWT secrets ([#62](https://github.com/joancubillo95/movies-api/issues/62)) ([1f92c37](https://github.com/joancubillo95/movies-api/commit/1f92c37371754b8c792ff1510a6c173e0b60f2b5)), closes [#51](https://github.com/joancubillo95/movies-api/issues/51) [#53](https://github.com/joancubillo95/movies-api/issues/53) [#55](https://github.com/joancubillo95/movies-api/issues/55) [#52](https://github.com/joancubillo95/movies-api/issues/52)
+
+## [1.2.6](https://github.com/joancubillo95/movies-api/compare/v1.2.5...v1.2.6) (2026-12-06)
+
+
+### Bug Fixes
+
+* require different JWT secrets ([23b4afd](https://github.com/joancubillo95/movies-api/commit/23b4afd3ef9f71d4136bc7b2e94bcf138fe7a09b)), closes [#51](https://github.com/joancubillo95/movies-api/issues/51) [#53](https://github.com/joancubillo95/movies-api/issues/53) [#55](https://github.com/joancubillo95/movies-api/issues/55) [#52](https://github.com/joancubillo95/movies-api/issues/52)
+
 ## [1.2.5](https://github.com/joancubillo95/movies-api/compare/v1.2.4...v1.2.5) (2026-12-06)
 
 
