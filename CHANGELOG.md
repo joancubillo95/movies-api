@@ -1,3 +1,10 @@
+## [1.2.9](https://github.com/joancubillo95/movies-api/compare/v1.2.8...v1.2.9) (2026-12-09)
+
+
+### Bug Fixes
+
+* return 400 for invalid client input ([c87eaac](https://github.com/joancubillo95/movies-api/commit/c87eaacf2dc6547639cf764a2f97620f9237255d)), closes [#51](https://github.com/joancubillo95/movies-api/issues/51) [#53](https://github.com/joancubillo95/movies-api/issues/53) [#55](https://github.com/joancubillo95/movies-api/issues/55) [#52](https://github.com/joancubillo95/movies-api/issues/52)
+
 ## [1.2.8](https://github.com/joancubillo95/movies-api/compare/v1.2.7...v1.2.8) (2026-12-09)
 
 
