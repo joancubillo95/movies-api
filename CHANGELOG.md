@@ -1,3 +1,11 @@
+## [1.2.14](https://github.com/joancubillo95/movies-api/compare/v1.2.13...v1.2.14) (2026-12-10)
+
+
+### Bug Fixes
+
+* retry mssql connection after failure ([023da9b](https://github.com/joancubillo95/movies-api/commit/023da9b38aa8a3eeb9ef47ee7841c664af3f6b02))
+* retry mssql connection after failure ([58bd04e](https://github.com/joancubillo95/movies-api/commit/58bd04eb65ef3e80cdc63f9abe00bdee16713c3e))
+
 ## [1.2.13](https://github.com/joancubillo95/movies-api/compare/v1.2.12...v1.2.13) (2026-12-10)
 
 
