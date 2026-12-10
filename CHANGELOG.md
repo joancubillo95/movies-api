@@ -1,3 +1,11 @@
+## [1.2.12](https://github.com/joancubillo95/movies-api/compare/v1.2.11...v1.2.12) (2026-12-10)
+
+
+### Bug Fixes
+
+* enforce case-insensitive unique usernames ([deaabc5](https://github.com/joancubillo95/movies-api/commit/deaabc503e1f3a19d74ce08a733ed0b3f1741dc1))
+* enforce case-insensitive unique usernames ([8f360db](https://github.com/joancubillo95/movies-api/commit/8f360db1061589cf8210d26132cbb62a5eae94de))
+
 ## [1.2.11](https://github.com/joancubillo95/movies-api/compare/v1.2.10...v1.2.11) (2026-12-10)
 
 
