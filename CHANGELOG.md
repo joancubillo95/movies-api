@@ -1,3 +1,11 @@
+## [1.2.11](https://github.com/joancubillo95/movies-api/compare/v1.2.10...v1.2.11) (2026-12-10)
+
+
+### Bug Fixes
+
+* validate movie genres, year and poster URL ([59ca866](https://github.com/joancubillo95/movies-api/commit/59ca86678dfa648b63598f78a39a6b4fe63c027b))
+* validate movie genres, year and poster URL ([d294eaf](https://github.com/joancubillo95/movies-api/commit/d294eafdcdcde9c410cb1ad2d85ddc5e092e1830))
+
 ## [1.2.10](https://github.com/joancubillo95/movies-api/compare/v1.2.9...v1.2.10) (2026-12-09)
 
 
