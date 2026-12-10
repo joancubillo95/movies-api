@@ -1,3 +1,11 @@
+## [1.2.13](https://github.com/joancubillo95/movies-api/compare/v1.2.12...v1.2.13) (2026-12-10)
+
+
+### Bug Fixes
+
+* return 500 instead of 401 when login fails ([2d93a1a](https://github.com/joancubillo95/movies-api/commit/2d93a1a5c05e637b05543958ba3becf09a4f4aaa))
+* return 500 instead of 401 when login fails for non-credential reasons ([02516b6](https://github.com/joancubillo95/movies-api/commit/02516b6d6cef286e47f2dcf7d83490e44b5ed693))
+
 ## [1.2.12](https://github.com/joancubillo95/movies-api/compare/v1.2.11...v1.2.12) (2026-12-10)
 
 
