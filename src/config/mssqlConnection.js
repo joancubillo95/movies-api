@@ -36,6 +36,10 @@ export class MssqlDatabase {
                     this.pool = pool
                     return pool
                 })
+                .catch(error => {
+                    this.poolPromise = null
+                    throw error
+                })
         }
 
         return this.poolPromise
