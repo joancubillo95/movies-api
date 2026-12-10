@@ -5,3 +5,5 @@ CREATE TABLE IF NOT EXISTS users (
     role VARCHAR(20) NOT NULL
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS ux_users_username_upper
+    ON users (UPPER(username));
