@@ -14,20 +14,16 @@ export class LoginService {
     }
 
     validateLogin = async (username, pass) => {
-        try {
-            const user = await this.usersRepository.login({ username })
-            const passHash = user?.password_hash
-            const passMatch = passHash ? await this.validatePassword(pass, passHash) : false
-            if (!user || !passMatch) {
-                throw new Error("Invalid login attempt")
-            }
-
-            const token = this.generateToken(user)
-            const refreshToken = this.generateRefreshToken(user)
-            return { token, refreshToken, user: { id: user.id, username: user.username, role: user.role } }
-        } catch (error) {
-            throw new AppError("Invalid login attempt", 401, error)
+        const user = await this.usersRepository.login({ username })
+        const passHash = user?.password_hash
+        const passMatch = passHash ? await this.validatePassword(pass, passHash) : false
+        if (!user || !passMatch) {
+            throw new Error("Invalid login attempt")
         }
+
+        const token = this.generateToken(user)
+        const refreshToken = this.generateRefreshToken(user)
+        return { token, refreshToken, user: { id: user.id, username: user.username, role: user.role } }
     }
 
     generateToken = ({ id, username, role }) => signToken({
