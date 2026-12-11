@@ -16,7 +16,7 @@ const logError = (err, req) => {
   }
 }
 
-export function errorHandler(err, req, res, next) {
+export function errorHandler(err, req, res) {
   logError(err, req)
 
   if (err.type === "entity.parse.failed") {

@@ -19,9 +19,9 @@ const envSchema = z.object({
 
 const env = envSchema.parse(process.env)
 
-export const ENV = process.env.NODE_ENV || "development"
-export const PORT = Number.parseInt(process.env.PORT) || 3000
-export const API_KEY = process.env.API_KEY
-export const DB_DRIVER = process.env.DB_DRIVER
-export const JWT_SECRET = process.env.JWT_SECRET
-export const JWT_REFRESH = process.env.JWT_REFRESH
+export const ENV = env.NODE_ENV || "development"
+export const PORT = Number.parseInt(env.PORT) || 3000
+export const API_KEY = env.API_KEY
+export const DB_DRIVER = env.DB_DRIVER
+export const JWT_SECRET = env.JWT_SECRET
+export const JWT_REFRESH = env.JWT_REFRESH
