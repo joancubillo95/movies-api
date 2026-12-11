@@ -1,7 +1,4 @@
-import { AppError } from "../../utils/appError.js";
 import { BaseRepository } from "../base.repository.js";
-import { PgDatabase } from "../../config/postgresSqlConnection.js";
-import { PostgresErrorMapper } from "../../utils/ErrorMappers/postgresErrorMapper.js"
 
 export class UsersRepository extends BaseRepository {
 
