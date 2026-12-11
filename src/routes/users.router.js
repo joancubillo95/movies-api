@@ -1,6 +1,5 @@
 import { Router } from "express"
 import { UsersController } from "../controllers/users.controller.js"
-import { authenticateJWT } from "../middlewares/auth.js"
 import { requireRole } from "../middlewares/roleMiddleware.js"
 import { validateIdParam } from "../middlewares/validateId.js"
 

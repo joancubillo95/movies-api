@@ -1,7 +1,4 @@
-import { AppError } from "../../utils/appError.js"
 import { BaseRepository } from "../base.repository.js"
-import { PgDatabase } from "../../config/postgresSqlConnection.js"
-import { PostgresErrorMapper } from "../../utils/ErrorMappers/postgresErrorMapper.js"
 
 export class MoviesRepository extends BaseRepository {
     getAll = async () => {
@@ -52,8 +49,8 @@ export class MoviesRepository extends BaseRepository {
             genre: genreInput
         } = input
 
-        let query = ""
-        let values = []
+        let query
+        let values
         const pool = await this.database.getPool()
         const client = await pool.connect()
 
@@ -106,7 +103,7 @@ export class MoviesRepository extends BaseRepository {
         try {
             await transaction.query("BEGIN")
             const values = [id]
-            let updateColumns = []
+            const updateColumns = []
             if (title !== undefined) {
                 values.push(title)
                 updateColumns.push(`TITLE = $${values.length}`)

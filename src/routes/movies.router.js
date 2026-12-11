@@ -1,6 +1,5 @@
 import { MoviesController } from "../controllers/movies.controller.js"
 import { Router } from "express"
-import { authenticateJWT } from "../middlewares/auth.js"
 import { requireRole } from "../middlewares/roleMiddleware.js"
 import { validateIdParam } from "../middlewares/validateId.js"
 
