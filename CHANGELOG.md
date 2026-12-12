@@ -1,3 +1,13 @@
+## [1.2.16](https://github.com/joancubillo95/movies-api/compare/v1.2.15...v1.2.16) (2026-12-12)
+
+
+### Bug Fixes
+
+* enforce case-insensitive unique usernames ([3ce3b12](https://github.com/joancubillo95/movies-api/commit/3ce3b1260a97a2f2718b1d6064b51c57a2800f56))
+* retry mssql connection after failure ([a2bf1e8](https://github.com/joancubillo95/movies-api/commit/a2bf1e845ea169aec7d1833b4a1c5ab2b41ba3f4))
+* return 500 instead of 401 when login fails for non-credential ([d7a8bf7](https://github.com/joancubillo95/movies-api/commit/d7a8bf7173927177f87d0f9bc3d04bc799b2fafd))
+* validate movie genres, year and poster URL ([d639422](https://github.com/joancubillo95/movies-api/commit/d6394226d347ec01a82d57668ad53706ab7d6f52))
+
 ## [1.2.15](https://github.com/joancubillo95/movies-api/compare/v1.2.14...v1.2.15) (2026-12-12)
 
 
