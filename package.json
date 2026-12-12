@@ -39,7 +39,6 @@
     "jsonwebtoken": "9.0.3",
     "mssql": "12.5.5",
     "pg": "8.22.0",
-    "swagger-jsdoc": "6.3.0",
     "swagger-ui-express": "^5.0.1",
     "yaml": "^2.9.0",
     "zod": "4.6.7"
