@@ -1,3 +1,10 @@
+## [1.2.15](https://github.com/joancubillo95/movies-api/compare/v1.2.14...v1.2.15) (2026-12-12)
+
+
+### Bug Fixes
+
+* return 401 on invalid login ([dd074f2](https://github.com/joancubillo95/movies-api/commit/dd074f260bc7b549659fe529b43faefb96fc6054))
+
 ## [1.2.14](https://github.com/joancubillo95/movies-api/compare/v1.2.13...v1.2.14) (2026-12-10)
 
 
