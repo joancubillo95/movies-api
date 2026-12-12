@@ -18,7 +18,7 @@ export class LoginService {
         const passHash = user?.password_hash
         const passMatch = passHash ? await this.validatePassword(pass, passHash) : false
         if (!user || !passMatch) {
-            throw new Error("Invalid login attempt")
+            throw new AppError("Invalid login attempt", 401)
         }
 
         const token = this.generateToken(user)
