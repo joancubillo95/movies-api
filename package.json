@@ -25,6 +25,7 @@
     "dev:pg": "nodemon src/server/pgServer.js",
     "start": "node src/server/pgServer.js",
     "test": "vitest",
+    "test:integration": "vitest run --config vitest.integration.config.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
