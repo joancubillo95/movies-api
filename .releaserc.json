@@ -8,8 +8,8 @@
             {
                 "preset": "angular",
                 "parserOpts": {
-                    "headerPattern": "^(\\w*)():\\s*(.*)$",
-                    "breakingHeaderPattern": "^(\\w*)()!:\\s*(.*)$"
+                    "headerPattern": "^(\\w*)(?:\\(([\\w$.\\-* ]*)\\))?:\\s*(.*)$",
+                    "breakingHeaderPattern": "^(\\w*)(?:\\(([\\w$.\\-* ]*)\\))?!:\\s*(.*)$"
                 }
             }
         ],
@@ -18,8 +18,8 @@
             {
                 "preset": "angular",
                 "parserOpts": {
-                    "headerPattern": "^(\\w*)():\\s*(.*)$",
-                    "breakingHeaderPattern": "^(\\w*)()!:\\s*(.*)$"
+                    "headerPattern": "^(\\w*)(?:\\(([\\w$.\\-* ]*)\\))?:\\s*(.*)$",
+                    "breakingHeaderPattern": "^(\\w*)(?:\\(([\\w$.\\-* ]*)\\))?!:\\s*(.*)$"
                 }
             }
         ],
