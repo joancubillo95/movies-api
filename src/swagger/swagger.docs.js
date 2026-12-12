@@ -1,55 +1,37 @@
 import { authSwagger, moviesSwagger, userSwagger } from "../utils/yamlParser.js"
 
-import swaggerJsDoc from "swagger-jsdoc";
+import pkg from "../../package.json" with { type: "json" }
 
-export const createSwaggerDocs = (url) => {
-    const swaggerOptions = {
-        swaggerDefinition: {
-            openapi: '3.0.0',
-            info: {
-                title: 'Movies API',
-                version: "0.3.2",
-                description: 'API documentation',
+export const createSwaggerDocs = (url) => ({
+    openapi: "3.0.0",
+    info: {
+        title: "Movies API",
+        version: pkg.version,
+        description: "API documentation"
+    },
+    servers: [{ url }],
+    components: {
+        securitySchemes: {
+            ApiKeyAuth: {
+                type: "apiKey",
+                in: "header",
+                name: "api-key"
             },
-            servers: [
-                {
-                    url: url,
-                },
-            ],
-            components: {
-                securitySchemes: {
-                    ApiKeyAuth: {
-                        type: "apiKey",
-                        in: "header",
-                        name: "api-key"
-                    },
-                    bearerAuth: {
-                        type: "http",
-                        scheme: "bearer",
-                        bearerFormat: "JWT"
-                    }
-                },
-                schemas: {
-                    ...moviesSwagger.components.schemas,
-                    ...userSwagger.components.schemas,
-                },
-
-
-            },
-            paths: {
-                ...moviesSwagger.paths,
-                ...authSwagger.paths,
-                ...userSwagger.paths,
-            },
-            security: [
-                {
-                    ApiKeyAuth: [],
-                },
-            ],
+            bearerAuth: {
+                type: "http",
+                scheme: "bearer",
+                bearerFormat: "JWT"
+            }
         },
-        apis: [], // files containing annotations as above
-    }
-
-    return swaggerJsDoc(swaggerOptions);
-}
-
+        schemas: {
+            ...moviesSwagger.components.schemas,
+            ...userSwagger.components.schemas
+        }
+    },
+    paths: {
+        ...moviesSwagger.paths,
+        ...authSwagger.paths,
+        ...userSwagger.paths
+    },
+    security: [{ ApiKeyAuth: [] }]
+})
