@@ -12,6 +12,7 @@ import { createMovieRouter } from "./routes/movies.router.js"
 import { createSwaggerDocs } from "./swagger/swagger.docs.js"
 import { createUsersRouter } from "./routes/users.router.js"
 import { errorHandler } from "./middlewares/errorHandler.js"
+import helmet from "helmet";
 import { limiter } from "./middlewares/trafficLimiter.js"
 import swaggerUi from "swagger-ui-express"
 import { validateApiKey } from "./middlewares/validateApiKey.js"
@@ -21,6 +22,7 @@ export const CreateApp = ({ moviesRepository, usersRepository }) => {
     const app = express()
     const url = `http://localhost:${PORT}`
     app.disable("x-powered-by")
+        .use(helmet())
         .use(corsMiddleware)
         .use(json())
         .use(limiter)
