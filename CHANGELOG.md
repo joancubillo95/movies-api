@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/joancubillo95/movies-api/compare/v1.4.0...v1.5.0) (2026-12-13)
+
+
+### Features
+
+* add demo admin seed ([120a3fa](https://github.com/joancubillo95/movies-api/commit/120a3fad2868e4ae02c6b6c86e1e5001de81892c))
+
 # [1.4.0](https://github.com/joancubillo95/movies-api/compare/v1.3.1...v1.4.0) (2026-12-13)
 
 
