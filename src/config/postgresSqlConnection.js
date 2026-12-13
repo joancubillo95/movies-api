@@ -1,13 +1,12 @@
-import "dotenv/config";
-
+import { env } from "./env";
 import pg from "pg"
 
 const config = {
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    host: process.env.DB_HOST,
-    port: Number.parseInt(process.env.DB_PORT),
-    database: process.env.DB_DATABASE,
+    user: env.PG_USER,
+    password: env.PG_PASSWORD,
+    host: env.PG_HOST,
+    port: env.PG_PORT,
+    database: env.PG_DATABASE,
 }
 
 export class PgDatabase {
