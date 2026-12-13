@@ -1,3 +1,10 @@
+## [1.3.1](https://github.com/joancubillo95/movies-api/compare/v1.3.0...v1.3.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* validate env vars per db driver ([0b1aaac](https://github.com/joancubillo95/movies-api/commit/0b1aaac7e6ce8aa42a6e78d922d9e0956c66f0ba))
+
 # [1.3.0](https://github.com/joancubillo95/movies-api/compare/v1.2.16...v1.3.0) (2026-12-13)
 
 
