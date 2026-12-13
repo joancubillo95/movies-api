@@ -1,4 +1,4 @@
-import { env } from "./env";
+import { env } from "./env.js";
 import pg from "pg"
 
 const config = {
