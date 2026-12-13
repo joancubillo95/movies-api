@@ -1,3 +1,11 @@
+# [1.3.0](https://github.com/joancubillo95/movies-api/compare/v1.2.16...v1.3.0) (2026-12-13)
+
+
+### Features
+
+* add helmet security headers ([7398f1f](https://github.com/joancubillo95/movies-api/commit/7398f1fc7bd1e336de959de67ea2c28bcf4e85c9))
+* rate limit login attempts ([7a8ee81](https://github.com/joancubillo95/movies-api/commit/7a8ee81503ec23d72cbceccdf9c2f2bceb97b3a3))
+
 ## [1.2.16](https://github.com/joancubillo95/movies-api/compare/v1.2.15...v1.2.16) (2026-12-12)
 
 
