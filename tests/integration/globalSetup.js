@@ -6,11 +6,11 @@ import pg from "pg"
 
 export default async function setup() {
     const client = new pg.Client({
-        host: TEST_DB.DB_HOST,
-        port: Number(TEST_DB.DB_PORT),
-        user: TEST_DB.DB_USER,
-        password: TEST_DB.DB_PASSWORD,
-        database: TEST_DB.DB_DATABASE
+        host: TEST_DB.PG_HOST,
+        port: Number(TEST_DB.PG_PORT),
+        user: TEST_DB.PG_USER,
+        password: TEST_DB.PG_PASSWORD,
+        database: TEST_DB.PG_DATABASE
     })
     await client.connect()
 
