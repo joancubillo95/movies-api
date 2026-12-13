@@ -1,3 +1,15 @@
+# [1.4.0](https://github.com/joancubillo95/movies-api/compare/v1.3.1...v1.4.0) (2026-12-13)
+
+
+### Bug Fixes
+
+* add missing .js extension in config imports ([b1d80be](https://github.com/joancubillo95/movies-api/commit/b1d80be2309d514158fb94bfad46bcc3cc00fb5e))
+
+
+### Features
+
+* add docker compose setup ([6417722](https://github.com/joancubillo95/movies-api/commit/641772252ad6958f0e3cd4127f798312802b0d1c))
+
 ## [1.3.1](https://github.com/joancubillo95/movies-api/compare/v1.3.0...v1.3.1) (2026-12-13)
 
 
