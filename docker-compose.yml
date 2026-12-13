@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: movies
+      POSTGRES_PASSWORD: movies
+      POSTGRES_DB: moviesdb
+    volumes:
+      - ./db/postgres:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U movies -d moviesdb" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      API_KEY: demo-api-key
+      JWT_SECRET: demo-access-secret-change-me-0123456789
+      JWT_REFRESH: demo-refresh-secret-change-me-9876543210
+      DB_DRIVER: postgres
+      PG_HOST: db
+      PG_PORT: 5432
+      PG_USER: movies
+      PG_PASSWORD: movies
+      PG_DATABASE: moviesdb
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
