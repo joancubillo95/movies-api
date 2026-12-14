@@ -1,3 +1,10 @@
+## [1.6.1](https://github.com/joancubillo95/movies-api/compare/v1.6.0...v1.6.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* exclude swagger ui from global rate limit ([3d13d7a](https://github.com/joancubillo95/movies-api/commit/3d13d7a8e6566a4469a90f4a929f7c6363a6b09a))
+
 # [1.6.0](https://github.com/joancubillo95/movies-api/compare/v1.5.1...v1.6.0) (2026-12-14)
 
 
