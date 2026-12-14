@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/joancubillo95/movies-api/compare/v1.5.1...v1.6.0) (2026-12-14)
+
+
+### Features
+
+* make health endpoint public ([59e761c](https://github.com/joancubillo95/movies-api/commit/59e761cd5b78995a1b13c58efbd726ae34f29198))
+
 ## [1.5.1](https://github.com/joancubillo95/movies-api/compare/v1.5.0...v1.5.1) (2026-12-14)
 
 
