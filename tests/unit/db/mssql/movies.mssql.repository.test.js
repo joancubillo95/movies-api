@@ -100,8 +100,21 @@ describe("MoviesRepository.getById", () => {
 })
 
 describe("MoviesRepository.getAll", () => {
-    it("returns all movies with normalized fields and genre split into an array", async () => {
-        const request = createRequest({
+    const LIST_SQL = "SELECT * FROM VW_MOVIES_WITH_GENRES"
+        + " ORDER BY UPPER(TITLE) COLLATE Latin1_General_BIN2, TITLE COLLATE Latin1_General_BIN2, ID"
+        + " OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY"
+    const COUNT_SQL = "SELECT COUNT(*) AS TOTAL FROM VW_MOVIES_WITH_GENRES"
+
+    const createListRequest = ({ recordset = [], total = 0 } = {}) => {
+        const request = createRequest()
+        request.query.mockImplementation(async (query) => (
+            query === COUNT_SQL ? { recordset: [{ TOTAL: total }] } : { recordset }
+        ))
+        return request
+    }
+
+    it("returns one page of movies with normalized fields, genre split into an array and the total", async () => {
+        const request = createListRequest({
             recordset: [
                 {
                     ID: MOVIE_ID,
@@ -109,30 +122,55 @@ describe("MoviesRepository.getAll", () => {
                     GENRE: "Action,Sci-Fi",
                 },
             ],
+            total: 1,
         })
         const { repository } = createRepository({ poolRequest: request })
 
-        const movies = await repository.getAll()
+        const result = await repository.getAll({ page: 1, limit: 20 })
 
-        expect(request.query).toHaveBeenCalledWith(
-            "SELECT * FROM VW_MOVIES_WITH_GENRES"
-        )
-        expect(movies).toEqual([
-            {
-                id: MOVIE_ID,
-                title: "The Matrix",
-                genre: ["Action", "Sci-Fi"],
-            },
-        ])
+        expect(request.query).toHaveBeenCalledWith(LIST_SQL)
+        expect(request.query).toHaveBeenCalledWith(COUNT_SQL)
+        expect(request.input).toHaveBeenCalledWith("offset", expect.anything(), 0)
+        expect(request.input).toHaveBeenCalledWith("limit", expect.anything(), 20)
+        expect(result).toEqual({
+            items: [
+                {
+                    id: MOVIE_ID,
+                    title: "The Matrix",
+                    genre: ["Action", "Sci-Fi"],
+                },
+            ],
+            total: 1,
+        })
     })
 
-    it("returns null when the query returns no recordset", async () => {
-        const request = createRequest({ recordset: null })
+    it("computes the offset from page and limit", async () => {
+        const request = createListRequest()
         const { repository } = createRepository({ poolRequest: request })
 
-        const movies = await repository.getAll()
+        await repository.getAll({ page: 3, limit: 10 })
 
-        expect(movies).toBeNull()
+        expect(request.input).toHaveBeenCalledWith("offset", expect.anything(), 20)
+        expect(request.input).toHaveBeenCalledWith("limit", expect.anything(), 10)
+    })
+
+    it("returns an empty page with the total when the page is out of range", async () => {
+        const request = createListRequest({ total: 137 })
+        const { repository } = createRepository({ poolRequest: request })
+
+        const result = await repository.getAll({ page: 99, limit: 20 })
+
+        expect(result).toEqual({ items: [], total: 137 })
+    })
+
+    it("throws the mapped error when the query fails", async () => {
+        const error = new Error("query failed")
+        const request = createRequest()
+        request.query.mockRejectedValue(error)
+        const { repository, errorMapper } = createRepository({ poolRequest: request })
+
+        await expect(repository.getAll({ page: 1, limit: 20 })).rejects.toBe(error)
+        expect(errorMapper.map).toHaveBeenCalledWith(error)
     })
 })
 

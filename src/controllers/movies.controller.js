@@ -1,3 +1,4 @@
+import { paginationErrorMessage, validatePagination } from "../schemas/pagination.schema.js"
 import { validateMovie, validatePartialMovie } from "../schemas/movies.schema.js"
 
 export class MoviesController {
@@ -6,11 +7,16 @@ export class MoviesController {
     }
 
     getAll = async (req, res) => {
-        const movies = await this.moviesRepository.getAll()
-        if (!movies) {
-            return res.status(404).json({ message: "No movies found" })
+        const result = validatePagination(req.query)
+        if (!result.success) {
+            return res.status(400).json({ message: paginationErrorMessage(result.error) })
         }
-        res.json(movies)
+        const { page, limit } = result.data
+        const { items, total } = await this.moviesRepository.getAll({ page, limit })
+        res.json({
+            data: items,
+            pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
+        })
     }
 
     getById = async (req, res) => {

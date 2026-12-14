@@ -69,8 +69,17 @@ describe("MoviesRepository.getById", () => {
 })
 
 describe("MoviesRepository.getAll", () => {
-    it("returns all movies with genre split into an array", async () => {
-        const query = vi.fn().mockResolvedValue({
+    const LIST_SQL = "SELECT * FROM VW_MOVIES_WITH_GENRES"
+        + " ORDER BY UPPER(TITLE) COLLATE \"C\", TITLE COLLATE \"C\", ID"
+        + " LIMIT $1 OFFSET $2"
+    const COUNT_SQL = "SELECT COUNT(*) AS total FROM VW_MOVIES_WITH_GENRES"
+
+    const createListQuery = ({ rows = [], total = "0" } = {}) => vi.fn(async (sql) => (
+        sql === COUNT_SQL ? { rows: [{ total }] } : { rows }
+    ))
+
+    it("returns one page of movies with genre split into an array and the total", async () => {
+        const query = createListQuery({
             rows: [
                 {
                     id: MOVIE_ID,
@@ -78,30 +87,42 @@ describe("MoviesRepository.getAll", () => {
                     genre: "Action,Sci-Fi",
                 },
             ],
+            total: "1",
         })
         const { repository } = createRepository(createPool(query))
 
-        const movies = await repository.getAll()
+        const result = await repository.getAll({ page: 1, limit: 20 })
 
-        expect(query).toHaveBeenCalledWith(
-            "SELECT * FROM VW_MOVIES_WITH_GENRES"
-        )
-        expect(movies).toEqual([
-            {
-                id: MOVIE_ID,
-                title: "The Matrix",
-                genre: ["Action", "Sci-Fi"]
-            }
-        ])
+        expect(query).toHaveBeenCalledWith(LIST_SQL, [20, 0])
+        expect(query).toHaveBeenCalledWith(COUNT_SQL)
+        expect(result).toEqual({
+            items: [
+                {
+                    id: MOVIE_ID,
+                    title: "The Matrix",
+                    genre: ["Action", "Sci-Fi"]
+                }
+            ],
+            total: 1
+        })
     })
 
-    it("returns null when the query returns no rows value", async () => {
-        const query = vi.fn().mockResolvedValue({ rows: null })
+    it("computes the offset from page and limit", async () => {
+        const query = createListQuery()
         const { repository } = createRepository(createPool(query))
 
-        const movies = await repository.getAll()
+        await repository.getAll({ page: 3, limit: 10 })
 
-        expect(movies).toBeNull()
+        expect(query).toHaveBeenCalledWith(LIST_SQL, [10, 20])
+    })
+
+    it("converts the bigint count returned as a string into a number", async () => {
+        const query = createListQuery({ total: "137" })
+        const { repository } = createRepository(createPool(query))
+
+        const result = await repository.getAll({ page: 8, limit: 20 })
+
+        expect(result).toEqual({ items: [], total: 137 })
     })
 
     it("throws the mapped error when the query fails", async () => {
@@ -109,7 +130,7 @@ describe("MoviesRepository.getAll", () => {
         const query = vi.fn().mockRejectedValue(error)
         const { repository, errorMapper } = createRepository(createPool(query))
 
-        await expect(repository.getAll()).rejects.toBe(error)
+        await expect(repository.getAll({ page: 1, limit: 20 })).rejects.toBe(error)
         expect(errorMapper.map).toHaveBeenCalledWith(error)
     })
 })

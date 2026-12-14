@@ -105,6 +105,8 @@ flowchart TD
 
 **Swagger from YAML files.** The OpenAPI spec is split in one YAML file per module (`src/swagger/`) and merged at startup, instead of JSDoc comments. The server URL is relative, so the docs work behind any host or port.
 
+**Offset pagination with a stable cross-database order.** List endpoints use `LIMIT/OFFSET` (PostgreSQL) or `OFFSET … FETCH NEXT` (SQL Server) plus a `COUNT` query. They sort on `UPPER(column)` with a binary collation (`"C"` / `Latin1_General_BIN2`), then the column itself, then `id`, so both databases return the same page for ASCII data.
+
 **Idempotent SQL scripts instead of migrations.** The scripts can be run again safely and are also used to build the integration test database and the Docker Compose database. They are a baseline, not a migration history (see [Out of Scope](#out-of-scope)).
 ## What This Project Adds
 The course provides the starting point: an Express movies API with Zod validation, CORS and an MVC structure with an injected model. This project adds:
@@ -272,7 +274,7 @@ Access tokens expire after 30 minutes. Refresh tokens expire after 1 day.
 ### Movies
 | Method | Path | Auth | Role | Description |
 |--------|------|------|------|-------------|
-| GET | `/movie` | JWT | any | List all movies |
+| GET | `/movie` | JWT | any | List movies (paginated, see [Pagination](#pagination)) |
 | GET | `/movie/:id` | JWT | any | Get a movie by ID |
 | POST | `/movie` | JWT | admin | Create a movie |
 | PUT | `/movie/:id` | JWT | admin | Replace a movie |
@@ -299,11 +301,31 @@ Accepted genres (validated by Zod and seeded in both databases): `Action`, `Adve
 ### Users
 | Method | Path | Auth | Role | Description |
 |--------|------|------|------|-------------|
-| GET | `/user` | JWT | admin | List all users |
+| GET | `/user` | JWT | admin | List users (paginated, see [Pagination](#pagination)) |
 | GET | `/user/:id` | JWT | any | Get a user by ID |
 | GET | `/user/username/:username` | JWT | any | Get a user by username |
 
 User responses expose `id`, `username`, and `role` only — never `password_hash`.
+
+### Pagination
+`GET /movie` and `GET /user` return one page at a time.
+
+| Query param | Default | Rules |
+|-------------|---------|-------|
+| `page` | `1` | Integer, at least `1` |
+| `limit` | `20` | Integer, from `1` to `100` |
+
+```json
+{
+  "data": [ { "id": "550e8400-e29b-41d4-a716-446655440000", "title": "The Matrix", "...": "..." } ],
+  "pagination": { "page": 2, "limit": 20, "total": 137, "totalPages": 7 }
+}
+```
+
+- `totalPages` is `ceil(total / limit)` (`0` when there are no rows).
+- A page beyond the last one returns `200` with an empty `data` array.
+- An invalid value returns `400`, for example `{ "message": "limit must be at most 100" }`.
+- Movies are ordered by title and users by username, case-insensitively, then by id. The order is the same in PostgreSQL and SQL Server.
 
 ### Examples
 The examples use the [Docker Compose demo](#docker-compose-demo) values: port `8080`, API key `demo-api-key` and user `admin` / `admin123`. Replace them with your own port, key and credentials if you run the API another way. Replace `YOUR_JWT_TOKEN` with the `token` returned by login.
@@ -316,9 +338,9 @@ curl -X POST "http://localhost:8080/api/v1/auth/login" \
   -d '{"username":"admin","password":"admin123"}'
 ```
 
-**List movies:**
+**List movies (first page of 20):**
 ```bash
-curl -X GET "http://localhost:8080/api/v1/movie" \
+curl -X GET "http://localhost:8080/api/v1/movie?page=1&limit=20" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -H "api-key: demo-api-key"
 ```
@@ -386,9 +408,9 @@ npm run test:integration      # Integration tests (needs a test PostgreSQL)
 
 Tests live in:
 
-- `tests/unit/` — PostgreSQL and SQL Server repositories, SQL Server error mapper, PostgreSQL connection, environment validation.
+- `tests/unit/` — PostgreSQL and SQL Server repositories, SQL Server error mapper, PostgreSQL connection, environment and pagination validation.
 - `tests/http/` — HTTP tests with Supertest against the app built with fake repositories.
-- `tests/integration/` — login and protected routes against a real PostgreSQL. The global setup runs the `db/postgres/` scripts first.
+- `tests/integration/` — login, protected routes and the paginated movie and user listings against a real PostgreSQL. The global setup runs the `db/postgres/` scripts first.
 
 Integration tests expect a PostgreSQL with user `test`, password `test` and database `movies_test` on `localhost:5433` (override host and port with `TEST_DB_HOST` and `TEST_DB_PORT`).
 
@@ -408,10 +430,9 @@ This is a portfolio project, not a production-ready deployment. Current gaps:
 - **Fresh database:** outside Docker Compose, the `users` table has no account and there is no sign-up route; create the first user directly in the database.
 - **Refresh cookie:** the cookie is always `secure`, so refresh only works over HTTPS or on `http://localhost`. A deployment served over plain HTTP on another host cannot refresh tokens.
 - **Sessions:** there is no logout; a refresh token stays valid until it expires.
-- **Listings:** `GET /movie` and `GET /user` return every row, without pagination.
 - **Health:** the health endpoint requires the API key, so it cannot be used directly as an unauthenticated liveness probe.
 - **Logs:** errors are written with `console`, not as structured logs.
-- **Tests:** integration tests are not run in CI, and controllers are covered only through HTTP and integration tests for health and auth.
+- **Tests:** integration tests are not run in CI, and controllers are covered only through HTTP and integration tests for health, auth and the paginated listings.
 
 ## Out of Scope
 These are conscious decisions, not oversights. A real service would need them; this project documents them instead of implementing them.
