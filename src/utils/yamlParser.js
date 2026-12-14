@@ -22,4 +22,11 @@ const userSwagger = YAML.parse(
     )
 );
 
-export { moviesSwagger, authSwagger, userSwagger }
+const healthSwagger = YAML.parse(
+    fs.readFileSync(
+        new URL("../swagger/health.swagger.yaml", import.meta.url),
+        "utf8"
+    )
+);
+
+export { moviesSwagger, authSwagger, userSwagger, healthSwagger }

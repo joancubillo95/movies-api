@@ -1,4 +1,4 @@
-import { authSwagger, moviesSwagger, userSwagger } from "../utils/yamlParser.js"
+import { authSwagger, healthSwagger, moviesSwagger, userSwagger } from "../utils/yamlParser.js"
 
 import pkg from "../../package.json" with { type: "json" }
 
@@ -29,6 +29,7 @@ export const createSwaggerDocs = () => ({
         }
     },
     paths: {
+        ...healthSwagger.paths,
         ...moviesSwagger.paths,
         ...authSwagger.paths,
         ...userSwagger.paths

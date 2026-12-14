@@ -1,0 +1,30 @@
+paths:
+  /api/v1/:
+    get:
+      summary: Check API status
+      description: Returns the API status, its current version and the server time.
+      tags: [Health]
+      responses:
+        200:
+          description: API is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  version:
+                    type: string
+                    example: 1.4.0
+                  message:
+                    type: string
+                    example: API is running
+                  serverTime:
+                    type: string
+                    format: date-time
+        401:
+          description: Missing api-key header
+        403:
+          description: Invalid api-key
