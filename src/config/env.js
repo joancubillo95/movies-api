@@ -8,7 +8,9 @@ const commonSchema = z.object({
     PORT: z.coerce.number().int().positive(),
     API_KEY: z.string().min(1),
     JWT_SECRET: z.string().min(32),
-    JWT_REFRESH: z.string().min(32)
+    JWT_REFRESH: z.string().min(32),
+    CORS_ORIGINS: z.string().default("http://localhost:5173")
+        .transform((value) => value.split(",").map((origin) => origin.trim()).filter(Boolean))
 })
 
 const postgresSchema = commonSchema.extend({
