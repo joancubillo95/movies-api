@@ -2,7 +2,8 @@ import { rateLimit } from "express-rate-limit"
 
 export const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 20,
+    limit: 80,
+    skip: (req) => req.path.startsWith("/api/v1/api-docs"),
     message: "Too many requests, please try again later.",
     legacyHeaders: false,
 })
