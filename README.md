@@ -101,7 +101,7 @@ flowchart TD
 
 **Two authentication layers.** The `api-key` header identifies the client application; the JWT identifies the user and their role. Access tokens (30 minutes) travel in the response body; refresh tokens (24 hours) travel only in an `httpOnly`, `secure`, `sameSite=strict` cookie scoped to `/api/v1/auth`. Each token type has its own secret and a `type` claim, and verification pins the algorithm, issuer and audience, so a refresh token cannot be used as an access token.
 
-**Defense in depth on the HTTP edge.** Helmet sets security headers, CORS always allows same-origin requests plus an explicit allowlist (`CORS_ORIGINS`), a global limiter caps each IP at 20 requests per 15 minutes, and the login route allows 5 failed attempts per 15 minutes. Input is validated with Zod and route IDs must be UUIDs before any query runs.
+**Defense in depth on the HTTP edge.** Helmet sets security headers, CORS always allows same-origin requests plus an explicit allowlist (`CORS_ORIGINS`), a global limiter caps each IP at 80 requests per 15 minutes, and the login route allows 5 failed attempts per 15 minutes. Input is validated with Zod and route IDs must be UUIDs before any query runs.
 
 **Swagger from YAML files.** The OpenAPI spec is split in one YAML file per module (`src/swagger/`) and merged at startup, instead of JSDoc comments. The server URL is relative, so the docs work behind any host or port.
 
@@ -376,7 +376,7 @@ Protected routes (`/movie`, `/user`) additionally require a Bearer JWT obtained 
 | `user` | Read movies and look up users |
 | `admin` | All `user` permissions plus create, update, delete movies and list all users |
 
-Rate limits: 20 requests per 15-minute window per IP for the whole API, and 5 failed login attempts per 15 minutes on `/auth/login`.
+Rate limits: 80 requests per 15-minute window per IP for the whole API, and 5 failed login attempts per 15 minutes on `/auth/login`.
 
 ## Testing, CI & Releases
 ```bash
