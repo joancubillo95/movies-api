@@ -2,14 +2,14 @@ import { authSwagger, moviesSwagger, userSwagger } from "../utils/yamlParser.js"
 
 import pkg from "../../package.json" with { type: "json" }
 
-export const createSwaggerDocs = (url) => ({
+export const createSwaggerDocs = () => ({
     openapi: "3.0.0",
     info: {
         title: "Movies API",
         version: pkg.version,
         description: "API documentation"
     },
-    servers: [{ url }],
+    servers: [{ url: "/" }],
     components: {
         securitySchemes: {
             ApiKeyAuth: {
