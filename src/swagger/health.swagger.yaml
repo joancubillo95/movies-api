@@ -4,6 +4,7 @@ paths:
       summary: Check API status
       description: Returns the API status, its current version and the server time.
       tags: [Health]
+      security: []
       responses:
         200:
           description: API is running
@@ -24,7 +25,3 @@ paths:
                   serverTime:
                     type: string
                     format: date-time
-        401:
-          description: Missing api-key header
-        403:
-          description: Invalid api-key
