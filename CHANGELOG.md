@@ -1,3 +1,11 @@
+## [1.5.1](https://github.com/joancubillo95/movies-api/compare/v1.5.0...v1.5.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* allow same-origin requests and configurable cors origins ([160ca2a](https://github.com/joancubillo95/movies-api/commit/160ca2aa0e3ec858173e7c143428c6a6173a3c4a))
+* use relative server url in swagger ([eef07da](https://github.com/joancubillo95/movies-api/commit/eef07dac1f5f8340bfe0cf12a91a971d34cc5784))
+
 # [1.5.0](https://github.com/joancubillo95/movies-api/compare/v1.4.0...v1.5.0) (2026-12-13)
 
 
