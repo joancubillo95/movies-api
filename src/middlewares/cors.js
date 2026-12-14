@@ -1,22 +1,23 @@
+import { AppError } from "../utils/appError.js"
 import cors from "cors"
+import { env } from "../config/env.js"
 
-const ACCEPTED_ORIGINS = [
-    "http://localhost:5173",
-    "http://localhost:3000"
-]
+const isSameOrigin = (origin, host) => {
+    try {
+        return new URL(origin).host === host
+    } catch {
+        return false
+    }
+}
 
-export const corsMiddleware = cors({
-    origin: (origin, callback) => {
+export const corsMiddleware = cors((req, callback) => {
+    const origin = req.headers.origin
+    const allowed = !origin
+        || isSameOrigin(origin, req.headers.host)
+        || env.CORS_ORIGINS.includes(origin)
 
-        if (ACCEPTED_ORIGINS.includes(origin)) {
-            return callback(null, true)
-        }
-
-        if (!origin) {
-            return callback(null, true)
-        }
-
-        return callback(new Error('Not allowed by CORS'))
-    },
-    credentials: true
+    if (!allowed) {
+        return callback(new AppError("Origin not allowed", 403))
+    }
+    callback(null, { origin: allowed, credentials: true })
 })
