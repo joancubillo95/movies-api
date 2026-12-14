@@ -49,7 +49,7 @@ Based on Miguel Ángel Durán — [curso-node-js](https://github.com/midudev/cur
 - GitHub Actions, Dependabot, semantic-release
 
 ## Architecture
-The app is split in layers. Each layer only talks to the one below it, and the database-specific code lives only in the repositories, the connection classes and the error mappers.
+The app is split in layers. Dependencies point downward, and the database-specific code lives only in the repositories, the connection classes and the error mappers.
 
 ```mermaid
 flowchart TD
@@ -95,7 +95,7 @@ flowchart TD
 
 **One repository and one error mapper per database.** PostgreSQL and SQL Server differ in parameter syntax, transactions, UUID generation and error codes. Instead of hiding that behind an ORM, each database has its own repository, and an error mapper turns driver errors (unique violation, missing field, foreign key) into `AppError` with a 400, 409 or 500 status. Controllers never see a driver error.
 
-**Plain SQL with a view and a stored procedure.** Genres are a normalized table linked through `movie_genres`. Reads go through the `VW_MOVIES_WITH_GENRES` view, and genre replacement on update goes through `SP_UPDATE_MOVIE_GENRES`. Create and update run in a transaction, so a movie is never stored without its genres. The trade-off is SQL written twice, once per database.
+**Plain SQL with a view and a stored procedure.** Genres are a normalized table linked through `movie_genres`. Reads go through a movies-with-genres view (`vw_movies_with_genres` in PostgreSQL, `VW_MOVIES_WITH_GENRES` in SQL Server), and genre replacement on update goes through a stored procedure (`SP_UPDATE_MOVIE_GENRES` in PostgreSQL, `UPDATE_MOVIE_GENRES` in SQL Server). Create and update run in a transaction, so a movie is never stored without its genres. The trade-off is SQL written twice, once per database.
 
 **Fail fast on configuration.** Environment variables are validated with a Zod discriminated union on `DB_DRIVER` at startup: only the variables of the selected database are required, JWT secrets must be at least 32 characters and different from each other. A misconfigured server refuses to start instead of failing on the first request.
 
@@ -106,15 +106,12 @@ flowchart TD
 **Swagger from YAML files.** The OpenAPI spec is split in one YAML file per module (`src/swagger/`) and merged at startup, instead of JSDoc comments. The server URL is relative, so the docs work behind any host or port.
 
 **Idempotent SQL scripts instead of migrations.** The scripts can be run again safely and are also used to build the integration test database and the Docker Compose database. They are a baseline, not a migration history (see [Out of Scope](#out-of-scope)).
-
-**SQL Server kept, but frozen.** SQL Server stays to show the multi-database design. It gets no new features, but fixes to PATCH, PUT and validation must cover both databases.
-
 ## What This Project Adds
 The course provides the starting point: an Express movies API with Zod validation, CORS and an MVC structure with an injected model. This project adds:
 
 | Area | Added |
 |------|-------|
-| Data | PostgreSQL and SQL Server repositories with transactions, a normalized genre table, a view, a stored procedure, error mappers per database and connection retry for SQL Server. |
+| Data | PostgreSQL and SQL Server repositories with transactions, a normalized genre table, a view, a stored procedure, error mappers per database, and a SQL Server connection that reconnects on the next request after a failed connection. |
 | Security | API key, JWT access/refresh tokens with separate secrets and typed claims, roles, bcrypt, Helmet, CORS allowlist, global and login rate limits, case-insensitive unique usernames, UUID validation. |
 | Validation | Stricter movie rules (known genres, year range, poster URL, `rate: 0`, empty bodies), environment validation per database driver. |
 | API docs | Complete OpenAPI 3 spec in YAML, served with Swagger UI. |
@@ -214,7 +211,7 @@ This starts PostgreSQL 17, runs the schema scripts and the demo admin seed, and 
 - API key: `demo-api-key`
 - User: `admin` / `admin123`
 
-All credentials in `docker-compose.yml` are demo values. The refresh cookie is `secure`, so `/auth/refresh` does not work over plain HTTP; login and every other endpoint do.
+All credentials in `docker-compose.yml` are demo values. The refresh cookie is `secure`: it is accepted on `http://localhost`, so `/auth/refresh` works when you call the demo from the same machine. Over plain HTTP on any other host the cookie is not sent and refresh fails; login and every other endpoint still work.
 
 ### Image only
 ```bash
@@ -266,7 +263,7 @@ The login response also sets a `refreshToken` cookie:
 
 - `httpOnly`
 - `sameSite: strict`
-- `secure: true` — the cookie is only sent over HTTPS
+- `secure: true` — the cookie is only sent over HTTPS or to `http://localhost`
 - path `/api/v1/auth`
 - `maxAge` of 1 day
 
@@ -309,35 +306,36 @@ Accepted genres (validated by Zod and seeded in both databases): `Action`, `Adve
 User responses expose `id`, `username`, and `role` only — never `password_hash`.
 
 ### Examples
+The examples use the [Docker Compose demo](#docker-compose-demo) values: port `8080`, API key `demo-api-key` and user `admin` / `admin123`. Replace them with your own port, key and credentials if you run the API another way. Replace `YOUR_JWT_TOKEN` with the `token` returned by login.
 
 **Login:**
 ```bash
-curl -X POST "http://localhost:3000/api/v1/auth/login" \
+curl -X POST "http://localhost:8080/api/v1/auth/login" \
   -H "Content-Type: application/json" \
-  -H "api-key: YOUR_API_KEY" \
-  -d '{"username":"user","password":"pass"}'
+  -H "api-key: demo-api-key" \
+  -d '{"username":"admin","password":"admin123"}'
 ```
 
 **List movies:**
 ```bash
-curl -X GET "http://localhost:3000/api/v1/movie" \
+curl -X GET "http://localhost:8080/api/v1/movie" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -H "api-key: YOUR_API_KEY"
+  -H "api-key: demo-api-key"
 ```
 
 **Get movie by ID:**
 ```bash
-curl -X GET "http://localhost:3000/api/v1/movie/550e8400-e29b-41d4-a716-446655440000" \
+curl -X GET "http://localhost:8080/api/v1/movie/550e8400-e29b-41d4-a716-446655440000" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -H "api-key: YOUR_API_KEY"
+  -H "api-key: demo-api-key"
 ```
 
 **Create movie (admin):**
 ```bash
-curl -X POST "http://localhost:3000/api/v1/movie" \
+curl -X POST "http://localhost:8080/api/v1/movie" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -H "api-key: YOUR_API_KEY" \
+  -H "api-key: demo-api-key" \
   -d '{
     "title": "The Matrix",
     "year": 1999,
@@ -351,10 +349,10 @@ curl -X POST "http://localhost:3000/api/v1/movie" \
 
 **Partially update a movie (admin):**
 ```bash
-curl -X PATCH "http://localhost:3000/api/v1/movie/550e8400-e29b-41d4-a716-446655440000" \
+curl -X PATCH "http://localhost:8080/api/v1/movie/550e8400-e29b-41d4-a716-446655440000" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -H "api-key: YOUR_API_KEY" \
+  -H "api-key: demo-api-key" \
   -d '{
     "title": "The Matrix Reloaded",
     "year": 2003
@@ -363,9 +361,9 @@ curl -X PATCH "http://localhost:3000/api/v1/movie/550e8400-e29b-41d4-a716-446655
 
 **Get a user by username:**
 ```bash
-curl -X GET "http://localhost:3000/api/v1/user/username/your_username" \
+curl -X GET "http://localhost:8080/api/v1/user/username/admin" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -H "api-key: YOUR_API_KEY"
+  -H "api-key: demo-api-key"
 ```
 
 ## Authentication
@@ -402,13 +400,13 @@ Integration tests expect a PostgreSQL with user `test`, password `test` and data
 - Never commit `.env` with secrets. Use GitHub Actions secrets or a secret manager in CI/CD.
 - Rotate `API_KEY`, `JWT_SECRET`, and `JWT_REFRESH` in production.
 - Both JWT secrets are validated at startup as strings of at least 32 characters and must be different values.
-- The refresh cookie is marked `secure`, so it requires HTTPS.
+- The refresh cookie is marked `secure`, so it requires HTTPS on any host other than `localhost`.
 - `docker-compose.yml` and `db/seed/demo_admin.sql` contain demo credentials for local use only.
 
 ## Known Limitations
 This is a portfolio project, not a production-ready deployment. Current gaps:
 - **Fresh database:** outside Docker Compose, the `users` table has no account and there is no sign-up route; create the first user directly in the database.
-- **Refresh cookie:** the cookie is always `secure`, so refresh only works over HTTPS, including in development.
+- **Refresh cookie:** the cookie is always `secure`, so refresh only works over HTTPS or on `http://localhost`. A deployment served over plain HTTP on another host cannot refresh tokens.
 - **Sessions:** there is no logout; a refresh token stays valid until it expires.
 - **Listings:** `GET /movie` and `GET /user` return every row, without pagination.
 - **Health:** the health endpoint requires the API key, so it cannot be used directly as an unauthenticated liveness probe.
