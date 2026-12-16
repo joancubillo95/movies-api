@@ -1,5 +1,10 @@
 import { BaseRepository } from "../base.repository.js";
 
+const LIST_USERS_QUERY = "SELECT id, username, role FROM USERS"
+    + " ORDER BY UPPER(USERNAME) COLLATE \"C\", USERNAME COLLATE \"C\", ID"
+    + " LIMIT $1 OFFSET $2"
+const COUNT_USERS_QUERY = "SELECT COUNT(*) AS total FROM USERS"
+
 export class UsersRepository extends BaseRepository {
 
     login = async ({ username }) => {
@@ -33,11 +38,15 @@ export class UsersRepository extends BaseRepository {
         }
     }
 
-    getAll = async () => {
+    getAll = async ({ page, limit }) => {
         try {
             const pool = await this.database.getPool()
-            const users = (await pool.query("SELECT id, username, role FROM USERS")).rows
-            return users
+            const offset = (page - 1) * limit
+            const [usersResult, countResult] = await Promise.all([
+                pool.query(LIST_USERS_QUERY, [limit, offset]),
+                pool.query(COUNT_USERS_QUERY)
+            ])
+            return { items: usersResult.rows, total: Number(countResult.rows[0].total) }
         } catch (error) {
             throw this.errorMapper.map(error)
         }
