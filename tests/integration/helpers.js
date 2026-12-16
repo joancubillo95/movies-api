@@ -30,6 +30,22 @@ export const createUser = async ({ username, password, role }) => {
     )
 }
 
+export const createMovie = async ({ title, genre = ["Drama"] }) => {
+    const pool = await database.getPool()
+    const [{ id }] = (await pool.query(
+        "INSERT INTO movie (title, year, director, duration, poster, rate)"
+        + " VALUES ($1, 2000, 'Director', 120, 'https://example.com/poster.jpg', 7.5) RETURNING id",
+        [title]
+    )).rows
+    for (const name of genre) {
+        await pool.query(
+            "INSERT INTO movie_genres (movie_id, genre_id) VALUES ($1, (SELECT id FROM genre WHERE name = $2))",
+            [id, name]
+        )
+    }
+    return id
+}
+
 export const loginAs = async ({ username, password }) => {
     const response = await request(app)
         .post("/api/v1/auth/login")

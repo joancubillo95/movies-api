@@ -1,22 +1,27 @@
 import { BaseRepository } from "../base.repository.js"
 
+const LIST_MOVIES_QUERY = "SELECT * FROM VW_MOVIES_WITH_GENRES"
+    + " ORDER BY UPPER(TITLE) COLLATE \"C\", TITLE COLLATE \"C\", ID"
+    + " LIMIT $1 OFFSET $2"
+const COUNT_MOVIES_QUERY = "SELECT COUNT(*) AS total FROM VW_MOVIES_WITH_GENRES"
+
 export class MoviesRepository extends BaseRepository {
-    getAll = async () => {
+    getAll = async ({ page, limit }) => {
         try {
             const pool = await this.database.getPool()
-            let movies = (await pool.query("SELECT * FROM VW_MOVIES_WITH_GENRES")).rows
-            if (!movies) {
-                return null
-            }
-            movies = movies.map(movie => ({
+            const offset = (page - 1) * limit
+            const [moviesResult, countResult] = await Promise.all([
+                pool.query(LIST_MOVIES_QUERY, [limit, offset]),
+                pool.query(COUNT_MOVIES_QUERY)
+            ])
+            const items = moviesResult.rows.map(movie => ({
                 ...movie,
                 genre: movie.genre.split(",")
             }))
-            return movies
+            return { items, total: Number(countResult.rows[0].total) }
         } catch (error) {
             throw this.errorMapper.map(error)
         }
-
     }
     getById = async (id) => {
         try {
