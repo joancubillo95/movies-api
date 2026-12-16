@@ -1,3 +1,17 @@
+# [2.0.0](https://github.com/joancubillo95/movies-api/compare/v1.6.1...v2.0.0) (2026-12-16)
+
+
+### Features
+
+* paginate movie and user listings ([00b6255](https://github.com/joancubillo95/movies-api/commit/00b62553f1ef791eb41b650065e397e7d4f65f41))
+
+
+### BREAKING CHANGES
+
+* GET /api/v1/movie and GET /api/v1/user now return
+{ data, pagination } instead of a bare array, and an empty list
+returns 200 instead of 404.
+
 ## [1.6.1](https://github.com/joancubillo95/movies-api/compare/v1.6.0...v1.6.1) (2026-12-14)
 
 
