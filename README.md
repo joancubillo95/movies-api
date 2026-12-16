@@ -56,7 +56,7 @@ flowchart TD
     Client([HTTP client]) --> MW
 
     subgraph App["app.js — CreateApp({ moviesRepository, usersRepository })"]
-        MW["Global middleware<br/>helmet → CORS → JSON → rate limit → cookies → API key"]
+        MW["Global middleware<br/>helmet → CORS → JSON → health (public) → rate limit → cookies → API key"]
         MW --> Routes["Routers<br/>/ · /auth · /user · /movie · /api-docs"]
         Routes --> Guards["Route guards<br/>authenticateJWT · requireRole · validateIdParam · loginLimiter"]
         Guards --> Controllers["Controllers<br/>Zod validation · HTTP status codes"]
@@ -233,7 +233,7 @@ All endpoints require the `api-key` header unless noted. Protected routes also r
 ### Health
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/` | API key | Returns status, API version and server time |
+| GET | `/` | None | Returns status, API version and server time (no API key, not rate limited) |
 
 ### Authentication
 | Method | Path | Auth | Description |
@@ -389,7 +389,7 @@ curl -X GET "http://localhost:8080/api/v1/user/username/admin" \
 ```
 
 ## Authentication
-Every request must include an `api-key` header matching the `API_KEY` env variable. Swagger UI (`/api/v1/api-docs`) is the only exception.
+Every request must include an `api-key` header matching the `API_KEY` env variable, except Swagger UI (`/api/v1/api-docs`) and the health endpoint (`GET /api/v1/`).
 
 Protected routes (`/movie`, `/user`) additionally require a Bearer JWT obtained from `/auth/login`. Access tokens carry the user's `id`, `username`, `role`, and a `type` of `access`; refresh tokens carry `id` and a `type` of `refresh`. Access tokens are signed with `JWT_SECRET`, refresh tokens with `JWT_REFRESH`. Both use HS256 with a fixed issuer and audience.
 
@@ -430,7 +430,6 @@ This is a portfolio project, not a production-ready deployment. Current gaps:
 - **Fresh database:** outside Docker Compose, the `users` table has no account and there is no sign-up route; create the first user directly in the database.
 - **Refresh cookie:** the cookie is always `secure`, so refresh only works over HTTPS or on `http://localhost`. A deployment served over plain HTTP on another host cannot refresh tokens.
 - **Sessions:** there is no logout; a refresh token stays valid until it expires.
-- **Health:** the health endpoint requires the API key, so it cannot be used directly as an unauthenticated liveness probe.
 - **Logs:** errors are written with `console`, not as structured logs.
 - **Tests:** integration tests are not run in CI, and controllers are covered only through HTTP and integration tests for health, auth and the paginated listings.
 
